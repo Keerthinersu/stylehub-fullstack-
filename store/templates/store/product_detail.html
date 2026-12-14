@@ -1,0 +1,37 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'product_list' %}" class="text-decoration-none text-dark">← Back to shop</a>
+<div class="panel mt-3">
+  <div class="row g-4">
+    <div class="col-md-5">
+      {% if product.image %}<img src="{{ product.image.url }}" class="img-fluid w-100" alt="{{ product.name }}">
+      {% else %}<div class="no-img" style="height:420px">{{ product.name }}</div>{% endif %}
+    </div>
+    <div class="col-md-7">
+      <div class="cat-badge">{{ product.category }}{% if product.color %} · {{ product.color }}{% endif %}</div>
+      <h2 class="mt-1">{{ product.name }}</h2>
+      <div class="mb-3">
+        <span class="price fs-3">₹{{ product.current_price }}</span>
+        {% if product.sale_price %}<span class="price-old fs-6">₹{{ product.price }}</span> <span class="badge bg-danger">-{{ product.discount_percent }}%</span>{% endif %}
+      </div>
+      <p class="text-muted">{{ product.description }}</p>
+
+      {% if product.total_stock > 0 %}
+      <form method="post" action="{% url 'cart_add' product.pk %}">{% csrf_token %}
+        <p class="fw-medium mb-2">Select size</p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% for s in sizes %}
+            <label class="position-relative">
+              <input type="radio" name="size" value="{{ s.size }}" class="size-input" {% if s.stock < 1 %}disabled{% endif %}>
+              <span class="size-btn d-inline-block">{{ s.size }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <button class="btn btn-dark btn-lg px-5">Add to cart</button>
+      </form>
+      {% else %}<p class="text-danger fw-medium">Sold out</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

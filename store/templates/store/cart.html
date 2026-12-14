@@ -1,0 +1,38 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<h3 class="fw-semibold mb-3">Your Cart</h3>
+{% if items %}
+<div class="panel p-0 overflow-hidden">
+<table class="table align-middle mb-0">
+  <thead class="table-light"><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+  <tbody>
+  {% for i in items %}
+  <tr>
+    <td class="fw-medium">{{ i.product.name }}<div class="text-muted small">Size: {{ i.size }}</div></td><td>₹{{ i.price }}</td>
+    <td>
+      <form method="post" action="{% url 'cart_update' i.product.pk i.size %}" class="d-flex gap-1">{% csrf_token %}
+        <input type="number" name="quantity" value="{{ i.quantity }}" min="0" max="{{ i.sizeobj.stock }}" class="form-control form-control-sm" style="width:80px">
+        <button class="btn btn-sm btn-outline-dark">Update</button>
+      </form>
+    </td>
+    <td class="fw-semibold">₹{{ i.subtotal }}</td>
+    <td><form method="post" action="{% url 'cart_remove' i.product.pk i.size %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="d-flex justify-content-between align-items-center mt-4">
+  <a href="{% url 'product_list' %}" class="text-decoration-none">← Continue shopping</a>
+  <div class="text-end">
+    <div class="fs-4 fw-bold mb-2">Total: <span class="fs-4">₹{{ total }}</span></div>
+    <a href="{% url 'checkout' %}" class="btn btn-dark btn-lg px-4">Proceed to Checkout</a>
+  </div>
+</div>
+{% else %}
+<div class="panel text-center py-5">
+  <h4>Your cart is empty</h4>
+  <a href="{% url 'product_list' %}" class="btn btn-dark mt-3">Start shopping</a>
+</div>
+{% endif %}
+{% endblock %}

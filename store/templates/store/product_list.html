@@ -1,0 +1,56 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="hero">
+  <h1>New Season. New Style.</h1>
+  <p class="mb-3">Fresh fits for men, women and kids.</p>
+  <a href="?sale=1" class="btn px-4">Shop Sale</a>
+</div>
+
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search clothes, colors..."></div>
+  <div class="col-md-3">
+    <select class="form-select" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if cat == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="sort">
+      <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+      <option value="low" {% if sort == 'low' %}selected{% endif %}>Price: Low to High</option>
+      <option value="high" {% if sort == 'high' %}selected{% endif %}>Price: High to Low</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-dark w-100">Apply</button></div>
+  {% if sale %}<input type="hidden" name="sale" value="1">{% endif %}
+</form>
+{% if sale %}<p class="text-muted">Showing sale items only. <a href="{% url 'product_list' %}">Clear</a></p>{% endif %}
+
+<div class="row">
+  {% for p in page %}
+  <div class="col-md-4 mb-4">
+    <div class="product-card h-100">
+      {% if p.sale_price %}<span class="sale-tag">-{{ p.discount_percent }}%</span>{% endif %}
+      <a href="{% url 'product_detail' p.pk %}" class="text-decoration-none">
+        {% if p.image %}<img src="{{ p.image.url }}" class="product-img" alt="{{ p.name }}">
+        {% else %}<div class="no-img">{{ p.name }}</div>{% endif %}
+      </a>
+      <div class="p-3">
+        <div class="cat-badge">{{ p.category }}{% if p.color %} · {{ p.color }}{% endif %}</div>
+        <a href="{% url 'product_detail' p.pk %}" class="text-decoration-none text-dark"><h6 class="mt-1 mb-1">{{ p.name }}</h6></a>
+        <span class="price">₹{{ p.current_price }}</span>{% if p.sale_price %}<span class="price-old">₹{{ p.price }}</span>{% endif %}
+        {% if p.total_stock < 1 %}<div class="text-danger small mt-1">Sold out</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}<p class="text-center text-muted py-5">No products found.</p>{% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<nav><ul class="pagination justify-content-center">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ q }}&category={{ cat }}&sort={{ sort }}&sale={{ sale }}&page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?q={{ q }}&category={{ cat }}&sort={{ sort }}&sale={{ sale }}&page={{ page.next_page_number }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

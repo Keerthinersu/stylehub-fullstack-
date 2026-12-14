@@ -1,0 +1,15 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<a href="{% url 'order_list' %}" class="text-decoration-none">← My orders</a>
+<div class="panel mt-3">
+  <h3>Order #{{ order.pk }}
+    <span class="badge rounded-pill fs-6 {% if order.status == 'Delivered' %}bg-success{% elif order.status == 'Shipped' %}bg-info text-dark{% elif order.status == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ order.status }}</span>
+  </h3>
+  <p class="text-muted">{{ order.full_name }}, {{ order.address }} ({{ order.phone }})</p>
+  <table class="table align-middle">
+    <thead class="table-light"><tr><th>Item</th><th>Size</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+    {% for i in order.items.all %}<tr><td>{{ i.name }}</td><td>{{ i.size }}</td><td>₹{{ i.price }}</td><td>{{ i.quantity }}</td><td>₹{{ i.subtotal }}</td></tr>{% endfor %}
+  </table>
+  <h5 class="text-end">Total: <span >₹{{ order.total }}</span></h5>
+</div>
+{% endblock %}
